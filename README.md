@@ -11,8 +11,15 @@
 ## Dataset
 
 * **Name:** DDR5 and NVMe Prices Raw Dataset (2026)
-* **Source:** CostInflation Team (Kaggle) - [Kaggle link](https://www.kaggle.com/datasets/costinflation/ddr5-and-nvme-prices-raw-dataset-2026)
+* **Original source:** CostInflation Team (Kaggle) — dataset removed from Kaggle in November 2026
+* **Current source:** [tri-trg/ddr5-nvme-prices-2026 on Hugging Face](https://huggingface.co/datasets/tri-trg/ddr5-nvme-prices-2026) (CC0 1.0, same file)
 * **License:** CC0 1.0
+
+### Dataset Availability Notice
+
+The original dataset was published on Kaggle by the CostInflation Team under a CC0 1.0 (public domain) license and was used as the data source for this project. In November 2026, the publisher removed the dataset from Kaggle, breaking the original download path in `src/fetch_data.py`.
+
+We verified that our local copy is intact using the SHA-256 checksum embedded in the fetch script (`9fb8f539...`). Because the CC0 license permits unrestricted redistribution, we re-hosted the unmodified CSV on Hugging Face Datasets under [`tri-trg/ddr5-nvme-prices-2026`](https://huggingface.co/datasets/tri-trg/ddr5-nvme-prices-2026). The fetch script was updated to download from Hugging Face via a direct HTTPS request — no account or credentials required. The original Kaggle downloader is preserved in `src/fetch_data.py` as `_legacy_kaggle_main()` for reference. SHA-256 verification runs regardless of the download path, so integrity guarantees remain unchanged.
 * **Timeframe:** July 21 – August 18, 2026 (29 days)
 * **Methodology & Limitations:** The team confirms prices are location-specific. Limitations include 4,357 unresolved-capacity rows and 17 laptop/mini-PC rows mixed into DDR5. ZIP-level income is matched to Census ZCTAs, which approximate but are not identical to USPS ZIP Codes; Q3 displays ACS income margins of error but does not propagate them into association intervals.
 
@@ -28,6 +35,7 @@
 ## Key Findings
 
 * **Q3 (preliminary):** After matching product title and date, ZIP-level adjusted price indices vary by only about −0.046% to +0.036% for DDR5 and −0.018% to +0.041% for NVMe. Income correlations are positive but uncertain across 12 ZIPs (Pearson *r*=0.319 for DDR5 and 0.373 for NVMe; both *p*>0.05). Treat this as a descriptive association, not causal evidence. See [the Q3 notebook](notebooks/02_q3_income_prices.ipynb) for methods, sensitivity checks, and limitations.
+* **Q4:** Within product × ZIP cohorts observed on at least three dates, DDR5 has higher typical volatility than NVMe: median daily-price standard deviation is **$4.74 vs. effectively $0**, and median coefficient of variation is **1.29% vs. 0%**. The directional difference is consistent across all 12 ZIP markets, but this is descriptive evidence from a 29-day snapshot. See [the Q4 notebook](notebooks/02_q4_day_to_day_volatility.ipynb) for cohort construction, tests, and ZIP-level results.
 * **Q5:** Within 32 GB DDR5 listings, the crude +\$90.00 (+\$2.81/GB) price gap between `2×16 GB` kits and `1×32 GB` single modules is largely a confounder artifact driven by desktop gaming UDIMMs vs. laptop SODIMMs. After controlling for form factor, speed, and brand (apple-to-apple 5600 MT/s SODIMM cohorts), the true `2×16 GB` kit premium shrinks by 85–88% to just **+\$10.57 to +\$14.48 (+2.6% to +3.9%)**, and even reverses to **−\$6.42** in entry-level 4800 MT/s desktop UDIMMs. See [the Q5 notebook](notebooks/02_q5_kit_comparison_clean.ipynb).
 * **Q6 (ML):** On 226 unseen hold-out products (23,483 rows), `HistGradientBoostingRegressor` predicts listing prices from parsed hardware specs with a row-level **MdAPE of 8.81%** (95% product-bootstrap CI: `[6.6%, 10.0%]`) and a product-level **MdAPE of 7.43%** (**4.9%** for DDR5, **8.9%** for NVMe), cutting median percentage error by **52.9%** relative to the `(category, capacity)` median baseline (**18.70%**). Grouped permutation importance shows **capacity (83.0%)** and **brand (8.8%)** dominate predictions, followed by **form factor (4.3%)** and **PCIe generation (2.9%)**. Adding `geography_id` (ZIP) and `observed_date` provides negligible gain ($\Delta\text{MAE}_{\log} = -0.0004$) because within-product variance across ZIPs and days accounts for only **0.32%** of total `log(price)` variance. See [the Q6 ML notebook](notebooks/03_ml_question.ipynb).
 
@@ -52,5 +60,6 @@
    - `notebooks/02_q3_income_prices.ipynb` (Q3 ZIP income vs. prices)
    - `notebooks/02_q5_kit_comparison_clean.ipynb` (Q5 2×16 GB vs. 1×32 GB DDR5)
    - `notebooks/03_ml_question.ipynb` (Q6 ML price prediction for unseen products)
+    This downloads from [Hugging Face](https://huggingface.co/datasets/tri-trg/ddr5-nvme-prices-2026) (no credentials required). If the file is already present and verified, the script exits immediately.
 
    Q3 retrieves 2024 ACS 5-year income estimates at runtime from the [Census Reporter API](https://api.censusreporter.org/) and requires an internet connection.
