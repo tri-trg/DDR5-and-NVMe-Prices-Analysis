@@ -54,7 +54,7 @@ ALL_COLUMNS = [
     "normalized_quantity_unit",
 ]
 
-# Numbers documented on the Kaggle data card, used to sanity-check the load.
+# Numbers documented on the original CostInflation data card, used to sanity-check the load.
 EXPECTED = {
     "n_rows": 127_843,
     "n_columns_raw": 16,
@@ -84,7 +84,7 @@ def load_raw(
     path : optional path to the CSV (default: ``data/raw/<CSV_FILENAME>``).
     columns : ``"keep"`` (default, the 10 agreed columns), ``"all"`` (16 columns)
         or an explicit list of column names.
-    validate : if True, print a comparison against the Kaggle data card.
+    validate : if True, print a comparison against the original CostInflation data card.
 
     Notes
     -----
@@ -136,7 +136,7 @@ def load_raw(
 # Validation against the data card
 # --------------------------------------------------------------------------- #
 def validate_raw(df: pd.DataFrame) -> pd.DataFrame:
-    """Compare the loaded frame with the numbers on the Kaggle data card.
+    """Compare the loaded frame with the numbers on the original CostInflation data card.
 
     Returns a table with columns: check, expected, actual, ok.
     Never raises: a mismatch is reported, not fatal, so that you can investigate.
@@ -170,7 +170,7 @@ def validate_raw(df: pd.DataFrame) -> pd.DataFrame:
 def print_validation(report: pd.DataFrame) -> None:
     n_bad = int((~report["ok"]).sum())
     if n_bad == 0:
-        print(f"[OK] All {len(report)} checks match the Kaggle data card.")
+        print(f"[OK] All {len(report)} checks match the original CostInflation data card.")
     else:
         print(f"[WARN] {n_bad}/{len(report)} checks differ from the data card:")
         print(report[~report["ok"]].to_string(index=False))
