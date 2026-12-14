@@ -4,9 +4,9 @@
 
 | Name | Student ID | Owned Questions | General Tasks |
 | :--- | :--- | :--- | :--- |
-| Chung Nguyên | TODO | Q1, Q2 | General EDA, data cleaning (`src/cleaning.py`), slide framework |
-| Minh Trí | TODO | Q3, Q4 | Repo setup, numerical EDA, Census data join, README |
-| Đức Khải | TODO | Q5, Q6 | Categorical EDA, title parsing (`parse_titles.py`), ML pipeline |
+| Chung Nguyên | 24127466 | Q1, Q2 | General EDA, data cleaning (`src/cleaning.py`), slide framework |
+| Minh Trí | 24127135 | Q3, Q4 | Repo setup, numerical EDA, Census data join, README |
+| Đức Khải | 24127407 | Q5, Q6 | Categorical EDA, title parsing (`parse_titles.py`), ML pipeline |
 
 ## Dataset
 
@@ -42,6 +42,33 @@ After consulting the instructor, we kept using the copy we had already downloade
 * **Q4 (Trí):** Using only consecutive calendar-day observations, **15.16% of DDR5 vs. 11.16% of NVMe price pairs changed**; the 2,000-resample product-title bootstrap 95% interval for the difference is **+0.245 to +7.674 percentage points**. Among product × ZIP cohorts with at least three adjacent-day return pairs (1,008 DDR5; 6,249 NVMe), median return standard deviation is **0.716% vs. 0%** (bootstrap difference interval **+0.340 to +1.018 percentage points**). NVMe's less frequent price changes were somewhat larger when they occurred (median absolute change 2.52% vs. 2.15% for DDR5), and mean return SDs are similar (1.32% vs. 1.27%). Thus, DDR5 changed more often and had higher typical volatility, but not every DDR5 listing was more volatile. The prior whole-period price-level SD/CV remains a secondary descriptive measure. Product-cluster intervals do not account for shared date shocks or serial dependence; this is a 29-day snapshot, not evidence about long-run market volatility. See [the Q4 notebook](notebooks/02_q4_day_to_day_volatility.ipynb) for the calculations and limitations.
 * **Q5 (Khải):** Across **9,607 clean 32 GB DDR5 rows** (**91 unique products**: 84 `2×16 GB` kits / 9,018 rows vs. 7 `1×32 GB` sticks / 589 rows), the crude **+\$90.00** (**+\$2.81/GB**, row-level 95% bootstrap CI `[+$81.17, +$90.00]`) premium for `2×16 GB` kits is largely a confounder artifact: **91.0%** of `2×16 GB` rows are desktop UDIMMs (`83.8%` at 6000–6800 MT/s), whereas **80.1%** of `1×32 GB` rows (5 of 7 products) are laptop SODIMMs. Stratifying yields **+\$47.82** in desktop UDIMMs and **+\$30.00** (`[+$30.00, +$32.95]`) in laptop SODIMMs, and reverses to **−\$6.42** in 4800 MT/s UDIMMs. Within exact brand- and speed-matched 5600 MT/s SODIMM pairs, the kit premium shrinks by **85–88%** to **+\$10.57** (Crucial, `+2.6%`, CI `[+$10.04, +$14.00]`) and **+\$14.48** (Corsair, `+3.9%`, CI `[+$14.48, +$14.49]`), while Kingston 6000 UDIMM (**+\$242.74**) reflects unparsed CL30 vs. CL36 latency tiering. Results survive IQR 1.5×, IQR 3.0×, and `|Z| ≤ 3` outlier rules (crude `+$90.00`, SODIMM 5600 `+$30.00`, UDIMM `+$37.82`–`+$47.82`) and product-level median aggregation (`n = 91`: **+\$91.50**, CI `[+$37.82, +$139.45]`). Limitations: row-level CIs assume independent snapshots and only 7 `1×32 GB` titles exist in this 29-day catalog (descriptive, not causal). See [the Q5 notebook](notebooks/02_q5_kit_comparison_clean.ipynb).
 * **Q6 (Khải - ML):** On **123,475 clean rows** (**1,128 unique products**, excluding 28 `is_noise` and 4,340 `is_unresolved` rows), predicting `log(price_amount)` without `normalized_price_amount` or `price_per_unit_recomputed` and using an 80/20 `GroupShuffleSplit` by `product_name` (902 train / **226 unseen test products**, 0 overlap; tuned via 5-fold `GroupKFold`), `HistGradientBoostingRegressor` achieves a hold-out test row-level **MdAPE of 8.81%** (95% product-bootstrap CI `[6.6%, 10.0%]`; log-MAE `0.118`, log-RMSE `0.172`) and product-level **MdAPE of 7.43%** (**4.9%** DDR5 vs. 9.3% baseline; **8.9%** NVMe vs. 20.2% baseline). This is a **52.9% relative MdAPE reduction** (95% product-bootstrap CI `[39.1%, 66.9%]`) over the `(category, capacity)` median baseline (**18.70%** row-level / **17.60%** product-level) and improves on `Ridge` (**10.72%**), raising predictions within ±10% from **30.1% to 58.0%**. Grouped permutation importance (10 repeats on test) is dominated by **capacity (83.0%)** and **brand (8.8%)**, followed by **form factor (4.3%)**, **PCIe generation (2.9%)**, and DDR5 timings/kit/RGB (~1.0% overall). Adding `geography_id` (ZIP) and `observed_date` in 5-fold `GroupKFold` shifts CV log-MAE by only **−0.0002 to −0.0004** (vs. fold SD `±0.0238`; daily test MdAPE stays **6.8%–9.7%** without date), consistent with within-product variance across ZIPs and days being just **0.32%** of total `log(price)` variance (ZIP + day dummies explain **0.001%**). Limitations: 1,128 unique titles over 29 days; largest misses reflect unparsed sub-brand/internal hardware tiers (e.g., WD Green vs. WD Black, NAND/DRAM cache, ECC R-DIMM). See [the Q6 ML notebook](notebooks/03_ml_question.ipynb).
+
+## Repository Structure
+
+```text
+DDR5-and-NVMe-Prices-Analysis/
+├── README.md
+├── environment.yml
+├── LLM_USAGE.md
+├── DECISIONS.md
+├── data/
+│   ├── raw/                     # large raw CSV (not committed; fetched via src/fetch_data.py)
+│   └── processed/               # intermediate outputs (not committed)
+├── src/                         # reusable Python modules
+│   ├── fetch_data.py
+│   ├── io.py
+│   ├── cleaning.py
+│   └── parse_titles.py
+├── notebooks/
+│   ├── 01_collection_exploration.ipynb
+│   ├── 02_q1_brand_premium.ipynb
+│   ├── 02_q2_price_change_over_time.ipynb
+│   ├── 02_q3_income_prices.ipynb
+│   ├── 02_q4_day_to_day_volatility.ipynb
+│   ├── 02_q5_kit_comparison_clean.ipynb
+│   └── 03_ml_question.ipynb
+└── slides.pdf                   # final presentation slides (to be added before submission)
+```
 
 ## How to Run
 
